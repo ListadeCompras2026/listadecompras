@@ -10,6 +10,7 @@ import { ExpensesView } from "./expenses-view";
 import { CardsView } from "./cards-view";
 import { BottomNav } from "./bottom-nav";
 import { PushNotificationPrompt } from "./push-notification-prompt";
+import { DeviceUnlockPrompt } from "./device-unlock-prompt";
 import { SettingsView } from "./settings-view";
 import { ExpenseDialog } from "./expense-dialog";
 import { QuickReceiptDialog } from "./quick-receipt-dialog";
@@ -59,6 +60,7 @@ export function MainApp() {
   return (
     <div className="h-dvh bg-background flex flex-col overflow-hidden">
       <PushNotificationPrompt />
+      <DeviceUnlockPrompt />
 
       <main
         className="flex-1 overflow-y-auto"

@@ -151,9 +151,69 @@ export interface Bill {
   paidAt?: Date;
   paymentMethod?: PaymentMethod;
   notes?: string;
+  split: boolean;
   createdBy: string;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface BudgetEnvelope {
+  id: string;
+  name: string;
+  percentage: number;
+}
+
+export type BudgetEntrySource = "manual" | "house";
+
+export interface BudgetEntry {
+  id: string;
+  envelopeId: string;
+  name: string;
+  amount: number;
+  year: number;
+  month: number;
+  recurring: boolean;
+  source: BudgetEntrySource;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface Budget {
+  salary: number;
+  envelopes: BudgetEnvelope[];
+  entries: BudgetEntry[];
+  houseShare: number;
+}
+
+export interface HouseholdMember {
+  id: string;
+  name: string;
+}
+
+export interface HouseholdCharge {
+  id: string;
+  date: string;
+  description: string;
+  personId: string;
+  personName: string;
+  amount: number;
+}
+
+export interface HouseholdRow {
+  id: string;
+  kind: "bill" | "card";
+  name: string;
+  amount: number;
+  shares: Record<string, number>;
+  status?: BillStatus;
+  paidAt?: string;
+}
+
+export interface HouseholdExpenses {
+  members: HouseholdMember[];
+  rows: HouseholdRow[];
+  charges: HouseholdCharge[];
+  totals: Record<string, number>;
 }
 
 export interface CreditCardMember {

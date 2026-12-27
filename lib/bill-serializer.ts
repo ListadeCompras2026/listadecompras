@@ -15,6 +15,7 @@ export function toBill(doc: BillDocument): Bill {
     paidAt: doc.paidAt ? new Date(doc.paidAt) : undefined,
     paymentMethod: doc.paymentMethod ?? undefined,
     notes: doc.notes ?? undefined,
+    split: Boolean(doc.split),
     createdBy: doc.createdBy,
     createdAt: new Date(doc.createdAt),
     updatedAt: new Date(doc.updatedAt),

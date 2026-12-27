@@ -44,6 +44,10 @@ import type { Bill, BillCategory, PaymentMethod } from "@/lib/types";
 import { billCategoryLabels, paymentMethodLabels } from "@/lib/types";
 import type { QuickAction } from "./main-app";
 import { PaymentCardSelect } from "@/components/payment-card-select";
+import { HouseholdExpensesCard } from "@/components/household-expenses";
+import { BudgetControlCard } from "@/components/budget-control";
+import { Switch } from "@/components/ui/switch";
+import { suggestHouseholdSplit } from "@/lib/budget-defaults";
 
 interface ExpensesViewProps {
   userName: string;
@@ -67,6 +71,8 @@ export function ExpensesView({
   const mealCards = useAppStore((state) => state.mealCards);
   const invoices = useAppStore((state) => state.invoices);
   const bankAccount = useAppStore((state) => state.bankAccount);
+  const budget = useAppStore((state) => state.budget);
+  const household = useAppStore((state) => state.household);
   const selectedYear = useAppStore((state) => state.selectedYear);
   const selectedMonth = useAppStore((state) => state.selectedMonth);
   const isExpensesLoading = useAppStore((state) => state.isExpensesLoading);
@@ -91,6 +97,7 @@ export function ExpensesView({
   const [billAmount, setBillAmount] = useState("");
   const [billDueDay, setBillDueDay] = useState("10");
   const [billCategory, setBillCategory] = useState<BillCategory>("utilities");
+  const [billSplit, setBillSplit] = useState(false);
   const [payingBill, setPayingBill] = useState<Bill | null>(null);
   const [billPayMethod, setBillPayMethod] = useState<PaymentMethod>("pix");
   const [billCardId, setBillCardId] = useState("");
@@ -108,6 +115,7 @@ export function ExpensesView({
       setBillAmount("");
       setBillDueDay("10");
       setBillCategory("utilities");
+      setBillSplit(false);
       setIsBillOpen(true);
       onQuickActionConsumed?.();
     }
@@ -128,6 +136,7 @@ export function ExpensesView({
     setBillAmount("");
     setBillDueDay("10");
     setBillCategory("utilities");
+    setBillSplit(false);
     setEditingBill(null);
   };
 
@@ -145,6 +154,7 @@ export function ExpensesView({
         amount,
         dueDay: Number.parseInt(billDueDay, 10) || 1,
         category: billCategory,
+        split: billSplit,
       });
       toast[success ? "success" : "error"](
         success ? "Conta atualizada" : "Nao foi possivel atualizar"
@@ -155,6 +165,7 @@ export function ExpensesView({
         amount,
         dueDay: Number.parseInt(billDueDay, 10) || 1,
         category: billCategory,
+        split: billSplit,
       });
       toast[created ? "success" : "error"](
         created ? "Conta adicionada" : "Nao foi possivel criar a conta"
@@ -171,6 +182,7 @@ export function ExpensesView({
     setBillAmount(String(bill.amount).replace(".", ","));
     setBillDueDay(String(bill.dueDay));
     setBillCategory(bill.category);
+    setBillSplit(Boolean(bill.split));
     setIsBillOpen(true);
   };
 
@@ -246,6 +258,12 @@ export function ExpensesView({
             <p className="text-[11px] text-muted-foreground">Cartões do mês</p>
           </div>
         </div>
+
+        <BudgetControlCard budget={budget} userName={userName} />
+        <HouseholdExpensesCard
+          household={household}
+          onOpenCards={onOpenCards}
+        />
 
         <button
           type="button"
@@ -451,6 +469,7 @@ export function ExpensesView({
                       <p className="text-xs text-muted-foreground">
                         {billCategoryLabels[bill.category]} • vence dia{" "}
                         {bill.dueDay}
+                        {bill.split ? " • dividida" : ""}
                       </p>
                     </div>
                     <p className="font-semibold text-expense">
@@ -511,7 +530,13 @@ export function ExpensesView({
               <Label>Nome</Label>
               <Input
                 value={billName}
-                onChange={(event) => setBillName(event.target.value)}
+                onChange={(event) => {
+                  const name = event.target.value;
+                  setBillName(name);
+                  if (!editingBill) {
+                    setBillSplit(suggestHouseholdSplit(name));
+                  }
+                }}
                 placeholder="Aluguel, luz, internet..."
               />
             </div>
@@ -555,6 +580,19 @@ export function ExpensesView({
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+            <div className="flex items-center justify-between rounded-xl bg-muted/60 px-3 py-2">
+              <div>
+                <Label htmlFor="bill-split">Dividir com a casa</Label>
+                <p className="text-[11px] text-muted-foreground">
+                  Parte o valor entre as colunas da tabela
+                </p>
+              </div>
+              <Switch
+                id="bill-split"
+                checked={billSplit}
+                onCheckedChange={setBillSplit}
+              />
             </div>
             <div className="flex gap-2">
               {editingBill && (

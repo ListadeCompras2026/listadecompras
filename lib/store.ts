@@ -17,6 +17,9 @@ import type {
   TransactionCategory,
   BankAccount,
   MealCard,
+  Budget,
+  BudgetEnvelope,
+  HouseholdExpenses,
 } from "./types";
 import { matchReceiptToList } from "@/lib/nfce/match-items";
 import { ReceiptNeedsTotalError } from "@/lib/nfce/errors";
@@ -60,6 +63,8 @@ interface AppState {
   mealCards: MealCard[];
   invoices: CardInvoice[];
   bankAccount: BankAccount | null;
+  budget: Budget | null;
+  household: HouseholdExpenses | null;
   selectedYear: number;
   selectedMonth: number;
   isExpensesLoading: boolean;
@@ -69,6 +74,7 @@ interface AppState {
   loadPurchases: () => Promise<void>;
   loadExpenses: (year?: number, month?: number) => Promise<void>;
   login: (email: string, password: string) => Promise<boolean>;
+  loginWithDeviceUnlock: () => Promise<boolean>;
   logout: () => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<boolean>;
 
@@ -121,11 +127,12 @@ interface AppState {
     category: BillCategory;
     recurrence?: "monthly" | "once";
     notes?: string;
+    split?: boolean;
   }) => Promise<Bill | null>;
   updateBill: (
     billId: string,
     data: Partial<
-      Pick<Bill, "name" | "amount" | "dueDay" | "category" | "notes">
+      Pick<Bill, "name" | "amount" | "dueDay" | "category" | "notes" | "split">
     >
   ) => Promise<boolean>;
   payBill: (
@@ -171,6 +178,26 @@ interface AppState {
   reopenInvoice: (invoiceId: string) => Promise<boolean>;
   setBankBalance: (balance: number) => Promise<boolean>;
   addBankIncome: (amount: number) => Promise<boolean>;
+  saveBudget: (input: {
+    salary?: number;
+    envelopes?: BudgetEnvelope[];
+  }) => Promise<boolean>;
+  createBudgetEntry: (input: {
+    envelopeId: string;
+    name: string;
+    amount: number;
+    recurring?: boolean;
+  }) => Promise<boolean>;
+  updateBudgetEntry: (
+    entryId: string,
+    data: Partial<{
+      envelopeId: string;
+      name: string;
+      amount: number;
+      recurring: boolean;
+    }>
+  ) => Promise<boolean>;
+  deleteBudgetEntry: (entryId: string) => Promise<boolean>;
 
   getListById: (listId: string) => ShoppingList | undefined;
   getMyLists: () => ShoppingList[];
@@ -203,6 +230,52 @@ async function parseJson(response: Response) {
   }
 }
 
+async function applyAuthenticatedUser(
+  get: () => AppState,
+  set: (partial: Partial<AppState>) => void,
+  user: User
+) {
+  await Promise.all([
+    get().loadShoppingLists(),
+    get().loadPurchases(),
+    get().loadExpenses(),
+  ]);
+  set({
+    currentUser: user,
+    isAuthenticated: true,
+    users: get().users.some((item) => item.email === user.email)
+      ? get().users
+      : [...get().users, user],
+  });
+}
+
+async function refreshFinanceViews(
+  get: () => AppState,
+  set: (partial: Partial<Pick<AppState, "budget" | "household">>) => void
+) {
+  const query = `year=${get().selectedYear}&month=${get().selectedMonth}`;
+  try {
+    const [budgetRes, householdRes] = await Promise.all([
+      fetch(`/api/budget?${query}`, { cache: "no-store" }),
+      fetch(`/api/household?${query}`, { cache: "no-store" }),
+    ]);
+    const [budgetData, householdData] = await Promise.all([
+      parseJson(budgetRes),
+      parseJson(householdRes),
+    ]);
+    set({
+      budget:
+        budgetData?.ok && budgetData.budget ? budgetData.budget : get().budget,
+      household:
+        householdData?.ok && householdData.household
+          ? householdData.household
+          : get().household,
+    });
+  } catch {
+    // keep current finance views
+  }
+}
+
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
@@ -219,6 +292,8 @@ export const useAppStore = create<AppState>()(
       mealCards: [],
       invoices: [],
       bankAccount: null,
+      budget: null,
+      household: null,
       selectedYear: current.year,
       selectedMonth: current.month,
       isExpensesLoading: false,
@@ -271,22 +346,40 @@ export const useAppStore = create<AppState>()(
         });
         try {
           const query = `year=${period.year}&month=${period.month}`;
-          const [billsRes, cardsRes, invoicesRes, bankRes, mealRes] =
-            await Promise.all([
-              fetch(`/api/bills?${query}`, { cache: "no-store" }),
-              fetch("/api/credit-cards", { cache: "no-store" }),
-              fetch(`/api/invoices?${query}`, { cache: "no-store" }),
-              fetch("/api/bank-account", { cache: "no-store" }),
-              fetch("/api/meal-cards", { cache: "no-store" }),
-            ]);
-          const [billsData, cardsData, invoicesData, bankData, mealData] =
-            await Promise.all([
-              parseJson(billsRes),
-              parseJson(cardsRes),
-              parseJson(invoicesRes),
-              parseJson(bankRes),
-              parseJson(mealRes),
-            ]);
+          const [
+            billsRes,
+            cardsRes,
+            invoicesRes,
+            bankRes,
+            mealRes,
+            budgetRes,
+            householdRes,
+          ] = await Promise.all([
+            fetch(`/api/bills?${query}`, { cache: "no-store" }),
+            fetch("/api/credit-cards", { cache: "no-store" }),
+            fetch(`/api/invoices?${query}`, { cache: "no-store" }),
+            fetch("/api/bank-account", { cache: "no-store" }),
+            fetch("/api/meal-cards", { cache: "no-store" }),
+            fetch(`/api/budget?${query}`, { cache: "no-store" }),
+            fetch(`/api/household?${query}`, { cache: "no-store" }),
+          ]);
+          const [
+            billsData,
+            cardsData,
+            invoicesData,
+            bankData,
+            mealData,
+            budgetData,
+            householdData,
+          ] = await Promise.all([
+            parseJson(billsRes),
+            parseJson(cardsRes),
+            parseJson(invoicesRes),
+            parseJson(bankRes),
+            parseJson(mealRes),
+            parseJson(budgetRes),
+            parseJson(householdRes),
+          ]);
           set({
             bills:
               billsData?.ok && Array.isArray(billsData.bills)
@@ -306,6 +399,12 @@ export const useAppStore = create<AppState>()(
                 : [],
             bankAccount:
               bankData?.ok && bankData.account ? bankData.account : null,
+            budget:
+              budgetData?.ok && budgetData.budget ? budgetData.budget : null,
+            household:
+              householdData?.ok && householdData.household
+                ? householdData.household
+                : null,
             isExpensesLoading: false,
           });
         } catch {
@@ -315,6 +414,8 @@ export const useAppStore = create<AppState>()(
             mealCards: [],
             invoices: [],
             bankAccount: null,
+            budget: null,
+            household: null,
             isExpensesLoading: false,
           });
         }
@@ -338,19 +439,8 @@ export const useAppStore = create<AppState>()(
 
           const data = await parseJson(response);
           if (data?.ok && data?.user) {
-            await Promise.all([
-              get().loadShoppingLists(),
-              get().loadPurchases(),
-              get().loadExpenses(),
-            ]);
-            set({
-              currentUser: data.user,
-              isAuthenticated: true,
-              isAuthLoading: false,
-              users: get().users.some((user) => user.email === data.user.email)
-                ? get().users
-                : [...get().users, data.user],
-            });
+            await applyAuthenticatedUser(get, set, data.user);
+            set({ isAuthLoading: false });
             return;
           }
 
@@ -377,18 +467,7 @@ export const useAppStore = create<AppState>()(
           });
           const data = await parseJson(response);
           if (data?.ok && data?.user) {
-            await Promise.all([
-              get().loadShoppingLists(),
-              get().loadPurchases(),
-              get().loadExpenses(),
-            ]);
-            set({
-              currentUser: data.user,
-              isAuthenticated: true,
-              users: get().users.some((user) => user.email === data.user.email)
-                ? get().users
-                : [...get().users, data.user],
-            });
+            await applyAuthenticatedUser(get, set, data.user);
             return true;
           }
           set({ currentUser: null, isAuthenticated: false });
@@ -396,6 +475,18 @@ export const useAppStore = create<AppState>()(
         } catch {
           set({ currentUser: null, isAuthenticated: false });
           return false;
+        }
+      },
+
+      loginWithDeviceUnlock: async () => {
+        try {
+          const deviceUnlock = await import("@/lib/device-unlock");
+          const user = await deviceUnlock.loginWithDeviceUnlock();
+          await applyAuthenticatedUser(get, set, user);
+          return true;
+        } catch (error) {
+          set({ currentUser: null, isAuthenticated: false });
+          throw error;
         }
       },
 
@@ -413,6 +504,8 @@ export const useAppStore = create<AppState>()(
             mealCards: [],
             invoices: [],
             bankAccount: null,
+            budget: null,
+            household: null,
           });
         }
       },
@@ -724,6 +817,7 @@ export const useAppStore = create<AppState>()(
                 (a, b) => a.dueDay - b.dueDay
               ),
             }));
+            void refreshFinanceViews(get, set);
             return data.bill as Bill;
           }
           return null;
@@ -746,6 +840,7 @@ export const useAppStore = create<AppState>()(
                 bill.id === billId ? data.bill : bill
               ),
             }));
+            void refreshFinanceViews(get, set);
             return true;
           }
           return false;
@@ -781,6 +876,8 @@ export const useAppStore = create<AppState>()(
             }));
             if (paymentMethod === "credit") {
               await get().loadExpenses();
+            } else {
+              void refreshFinanceViews(get, set);
             }
             return true;
           }
@@ -805,6 +902,7 @@ export const useAppStore = create<AppState>()(
               ),
               bankAccount: data.bankAccount ?? state.bankAccount,
             }));
+            void refreshFinanceViews(get, set);
             return true;
           }
           return false;
@@ -822,6 +920,7 @@ export const useAppStore = create<AppState>()(
           set((state) => ({
             bills: state.bills.filter((bill) => bill.id !== billId),
           }));
+          void refreshFinanceViews(get, set);
           return true;
         } catch {
           return false;
@@ -1090,6 +1189,83 @@ export const useAppStore = create<AppState>()(
           const data = await parseJson(response);
           if (data?.ok && data?.account) {
             set({ bankAccount: data.account });
+            return true;
+          }
+          return false;
+        } catch {
+          return false;
+        }
+      },
+
+      saveBudget: async (input) => {
+        try {
+          const query = `year=${get().selectedYear}&month=${get().selectedMonth}`;
+          const response = await fetch(`/api/budget?${query}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(input),
+          });
+          const data = await parseJson(response);
+          if (data?.ok && data?.budget) {
+            set({ budget: data.budget });
+            return true;
+          }
+          return false;
+        } catch {
+          return false;
+        }
+      },
+
+      createBudgetEntry: async (input) => {
+        try {
+          const response = await fetch("/api/budget/entries", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ...input,
+              year: get().selectedYear,
+              month: get().selectedMonth,
+            }),
+          });
+          const data = await parseJson(response);
+          if (data?.ok && data?.budget) {
+            set({ budget: data.budget });
+            return true;
+          }
+          return false;
+        } catch {
+          return false;
+        }
+      },
+
+      updateBudgetEntry: async (entryId, payload) => {
+        try {
+          const response = await fetch(`/api/budget/entries/${entryId}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await parseJson(response);
+          if (data?.ok && data?.budget) {
+            set({ budget: data.budget });
+            return true;
+          }
+          return false;
+        } catch {
+          return false;
+        }
+      },
+
+      deleteBudgetEntry: async (entryId) => {
+        try {
+          const query = `year=${get().selectedYear}&month=${get().selectedMonth}`;
+          const response = await fetch(
+            `/api/budget/entries/${entryId}?${query}`,
+            { method: "DELETE" }
+          );
+          const data = await parseJson(response);
+          if (data?.ok && data?.budget) {
+            set({ budget: data.budget });
             return true;
           }
           return false;

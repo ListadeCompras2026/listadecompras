@@ -5,6 +5,7 @@ Aplicacao de controle de despesas mensais com listas de compras, leitura de QR C
 ## Principais funcionalidades
 
 - Cadastro, login e logout de usuarios
+- Login com Face ID, digital ou senha do iPhone e Android
 - Listas de compras no mesmo formato de sempre (nome, quantidade, unidade e categoria)
 - Leitura do QR Code do cupom para conciliar itens, dar baixa na lista, registrar valor e forma de pagamento
 - Contas a pagar do mes, com vencimento, pagamento e edicao de valor
@@ -100,6 +101,11 @@ Autenticacao:
 - POST /api/auth/login
 - POST /api/auth/logout
 - GET /api/auth/me
+- POST /api/auth/webauthn/register/options
+- POST /api/auth/webauthn/register/verify
+- POST /api/auth/webauthn/login/options
+- POST /api/auth/webauthn/login/verify
+- GET/DELETE /api/auth/webauthn
 
 Listas e cupom:
 
@@ -135,6 +141,7 @@ O projeto usa next-pwa e gera os arquivos de service worker na pasta public no b
 
 - A conexao com banco depende de MONGODB_URI valido.
 - A autenticacao usa cookie HttpOnly de sessao assinado com AUTH_SECRET.
+- O login pelo aparelho usa Face ID, digital ou a senha do iPhone/Android. Na primeira vez, entre com e-mail e senha e ative a opcao neste celular.
 - A leitura do cupom depende da consulta publica da SEFAZ do estado. Se o portal estiver fora ou bloquear a consulta, use o checkout manual.
 - Contas mensais se repetem no mes seguinte automaticamente.
 - A fatura do cartao pode ser editada a qualquer momento para acompanhar o valor do banco.

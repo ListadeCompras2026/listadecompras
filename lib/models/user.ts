@@ -1,4 +1,9 @@
-import { Schema, model, models, type InferSchemaType } from 'mongoose'
+import mongoose, {
+  Schema,
+  model,
+  models,
+  type InferSchemaType,
+} from "mongoose";
 
 const userSchema = new Schema(
   {
@@ -30,13 +35,22 @@ const userSchema = new Schema(
       type: Date,
       required: false,
     },
+    webauthnUserId: {
+      type: String,
+      required: false,
+      index: true,
+    },
   },
   {
     timestamps: true,
     versionKey: false,
   }
-)
+);
 
-export type UserDocument = InferSchemaType<typeof userSchema> & { _id: string }
+export type UserDocument = InferSchemaType<typeof userSchema> & { _id: string };
 
-export const UserModel = models.User || model('User', userSchema)
+if (models.User && !models.User.schema.path("webauthnUserId")) {
+  mongoose.deleteModel("User");
+}
+
+export const UserModel = models.User || model("User", userSchema);

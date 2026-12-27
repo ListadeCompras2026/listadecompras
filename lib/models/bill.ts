@@ -76,6 +76,11 @@ const billSchema = new Schema(
       maxlength: 240,
       required: false,
     },
+    split: {
+      type: Boolean,
+      required: true,
+      default: false,
+    },
     createdBy: {
       type: String,
       required: true,
@@ -91,5 +96,9 @@ const billSchema = new Schema(
 billSchema.index({ createdBy: 1, year: 1, month: 1, status: 1 });
 
 export type BillDocument = InferSchemaType<typeof billSchema> & { _id: string };
+
+if (models.Bill) {
+  delete models.Bill;
+}
 
 export const BillModel = models.Bill || model("Bill", billSchema);

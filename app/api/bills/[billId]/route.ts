@@ -31,6 +31,7 @@ const patchBillSchema = z.object({
   status: z.enum(["pending", "paid"]).optional(),
   paymentMethod: z.enum(["credit", "debit", "pix", "cash", "meal"]).optional(),
   notes: z.string().trim().max(240).optional(),
+  split: z.boolean().optional(),
   cardId: z.string().min(1).optional(),
   mealCardId: z.string().min(1).optional(),
 });
@@ -83,8 +84,14 @@ export async function PATCH(request: Request, context: RouteContext) {
       bill.dueDay = parsed.data.dueDay;
     if (parsed.data.category) bill.category = parsed.data.category;
     if (parsed.data.notes !== undefined) bill.notes = parsed.data.notes;
+    if (parsed.data.split !== undefined) bill.split = parsed.data.split;
     if (parsed.data.paymentMethod)
       bill.paymentMethod = parsed.data.paymentMethod;
+
+    if (parsed.data.split !== undefined) {
+      const { syncHouseholdSplit } = await import("@/lib/household-service");
+      await syncHouseholdSplit(authUser.id, bill, parsed.data.split);
+    }
 
     let bankAccount = null;
     let mealCard = null;

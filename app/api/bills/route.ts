@@ -27,6 +27,7 @@ const createBillSchema = z.object({
   year: z.number().int().optional(),
   month: z.number().int().min(0).max(11).optional(),
   notes: z.string().trim().max(240).optional(),
+  split: z.boolean().optional(),
 });
 
 export const dynamic = "force-dynamic";
@@ -78,6 +79,7 @@ export async function GET(request: Request) {
             year,
             month,
             notes: bill.notes,
+            split: Boolean(bill.split),
             createdBy: authUser.id,
           }))
         );
@@ -128,11 +130,17 @@ export async function POST(request: Request) {
 
     const created = await BillModel.create({
       ...parsed.data,
+      split: parsed.data.split ?? false,
       year: parsed.data.year ?? current.year,
       month: parsed.data.month ?? current.month,
       status: "pending",
       createdBy: authUser.id,
     });
+
+    if (created.split) {
+      const { syncHouseholdSplit } = await import("@/lib/household-service");
+      await syncHouseholdSplit(authUser.id, created, true);
+    }
 
     return NextResponse.json(
       { ok: true, bill: toBill(created.toObject()) },

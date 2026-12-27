@@ -1,20 +1,46 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAppStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Wallet, Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { Wallet, Mail, Lock, Eye, EyeOff, ScanFace } from "lucide-react";
 import { toast } from "sonner";
+import {
+  canUseDeviceUnlock,
+  getDeviceUnlockErrorMessage,
+  isDeviceUnlockMarkedEnabled,
+} from "@/lib/device-unlock";
 
 export function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isDeviceLoading, setIsDeviceLoading] = useState(false);
+  const [deviceUnlockAvailable, setDeviceUnlockAvailable] = useState(false);
+  const [deviceUnlockEnabled, setDeviceUnlockEnabled] = useState(false);
 
-  const { login } = useAppStore();
+  const { login, loginWithDeviceUnlock } = useAppStore();
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const detectDeviceUnlock = async () => {
+      const available = await canUseDeviceUnlock();
+      if (!cancelled) {
+        setDeviceUnlockAvailable(available);
+        setDeviceUnlockEnabled(isDeviceUnlockMarkedEnabled());
+      }
+    };
+
+    void detectDeviceUnlock();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,6 +56,39 @@ export function LoginPage() {
     }
 
     setIsLoading(false);
+  };
+
+  const handleDeviceUnlock = async () => {
+    setIsDeviceLoading(true);
+
+    try {
+      const success = await loginWithDeviceUnlock();
+      if (success) {
+        toast.success("Bem-vindo de volta!");
+      }
+    } catch (error) {
+      const message = getDeviceUnlockErrorMessage(error);
+      if (message === "cancelled") {
+        toast.message("Login pelo aparelho cancelado");
+      } else if (
+        error instanceof Error &&
+        error.message.includes("ainda nao esta cadastrado")
+      ) {
+        toast.error(
+          "Entre com e-mail e senha uma vez e ative o rosto ou a senha do celular."
+        );
+      } else if (
+        error instanceof Error &&
+        error.message &&
+        !error.message.includes("WebAuthn")
+      ) {
+        toast.error(error.message);
+      } else {
+        toast.error(message);
+      }
+    } finally {
+      setIsDeviceLoading(false);
+    }
   };
 
   return (
@@ -99,11 +158,44 @@ export function LoginPage() {
           <Button
             type="submit"
             className="h-12 w-full rounded-xl text-base font-semibold"
-            disabled={isLoading}
+            disabled={isLoading || isDeviceLoading}
           >
             {isLoading ? "Aguarde..." : "Entrar"}
           </Button>
         </form>
+
+        {deviceUnlockAvailable ? (
+          <div className="mt-5 space-y-3">
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t border-border" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">
+                  ou
+                </span>
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              className="h-12 w-full rounded-xl text-base font-semibold"
+              disabled={isLoading || isDeviceLoading}
+              onClick={() => void handleDeviceUnlock()}
+            >
+              <ScanFace className="h-5 w-5" />
+              {isDeviceLoading
+                ? "Aguarde..."
+                : "Entrar com o rosto ou senha do celular"}
+            </Button>
+            <p className="text-center text-xs text-muted-foreground">
+              {deviceUnlockEnabled
+                ? "No iPhone usa Face ID ou o código. No Android usa o rosto, a digital ou a senha do aparelho."
+                : "Na primeira vez, entre com e-mail e senha e ative essa opção neste aparelho."}
+            </p>
+          </div>
+        ) : null}
       </div>
     </div>
   );

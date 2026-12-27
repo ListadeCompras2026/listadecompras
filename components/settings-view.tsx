@@ -9,11 +9,22 @@ import {
   ChevronRight,
   LogOut,
   Moon,
+  ScanFace,
   Sun,
   UserCircle2,
 } from "lucide-react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/lib/store";
+import { Switch } from "@/components/ui/switch";
+import {
+  canUseDeviceUnlock,
+  disableDeviceUnlock,
+  fetchDeviceUnlockStatus,
+  getDeviceUnlockErrorMessage,
+  getStoredDeviceUnlockCredentialId,
+  registerDeviceUnlock,
+} from "@/lib/device-unlock";
 
 interface SettingsViewProps {
   userName: string;
@@ -28,11 +39,67 @@ export function SettingsView({
 }: SettingsViewProps) {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [deviceUnlockAvailable, setDeviceUnlockAvailable] = useState(false);
+  const [deviceUnlockEnabled, setDeviceUnlockEnabled] = useState(false);
+  const [deviceUnlockBusy, setDeviceUnlockBusy] = useState(false);
   const logout = useAppStore((state) => state.logout);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadDeviceUnlock = async () => {
+      const available = await canUseDeviceUnlock();
+      if (!available || cancelled) {
+        return;
+      }
+
+      const status = await fetchDeviceUnlockStatus();
+      const storedCredentialId = getStoredDeviceUnlockCredentialId();
+      const enabledOnThisDevice =
+        storedCredentialId !== null &&
+        status.credentialIds.includes(storedCredentialId);
+
+      if (!cancelled) {
+        setDeviceUnlockAvailable(true);
+        setDeviceUnlockEnabled(enabledOnThisDevice);
+      }
+    };
+
+    void loadDeviceUnlock();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleDeviceUnlockChange = async (checked: boolean) => {
+    setDeviceUnlockBusy(true);
+
+    try {
+      if (checked) {
+        await registerDeviceUnlock();
+        setDeviceUnlockEnabled(true);
+        toast.success("Desbloqueio pelo aparelho ativado");
+      } else {
+        await disableDeviceUnlock();
+        setDeviceUnlockEnabled(false);
+        toast.success("Desbloqueio pelo aparelho desativado");
+      }
+    } catch (error) {
+      const message = getDeviceUnlockErrorMessage(error);
+      if (message !== "cancelled") {
+        toast.error(
+          error instanceof Error && error.message ? error.message : message
+        );
+      }
+    } finally {
+      setDeviceUnlockBusy(false);
+    }
+  };
 
   const activeTheme = theme === "dark" ? "dark" : "light";
 
@@ -87,6 +154,30 @@ export function SettingsView({
           <ChevronRight className="h-5 w-5 text-muted-foreground" />
         </button>
       </div>
+
+      {deviceUnlockAvailable ? (
+        <div className="soft-shadow flex items-center gap-3 rounded-2xl bg-card p-4">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <ScanFace className="h-5 w-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-medium text-foreground">
+              Rosto ou senha do celular
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Face ID, digital ou código do iPhone e Android
+            </p>
+          </div>
+          <Switch
+            checked={deviceUnlockEnabled}
+            disabled={deviceUnlockBusy}
+            onCheckedChange={(checked) =>
+              void handleDeviceUnlockChange(checked)
+            }
+            aria-label="Ativar login com o rosto ou a senha do celular"
+          />
+        </div>
+      ) : null}
 
       <div className="space-y-3">
         <p className="px-1 text-sm font-medium text-foreground">Tema</p>
