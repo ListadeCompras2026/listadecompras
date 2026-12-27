@@ -38,7 +38,7 @@ export function BottomNav({
         type="button"
         onClick={() => onTabChange(tab.id)}
         className={cn(
-          "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-2 py-1 transition-colors touch-manipulation",
+          "flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1 transition-colors touch-manipulation",
           isActive ? "text-primary" : "text-muted-foreground"
         )}
       >
@@ -51,7 +51,7 @@ export function BottomNav({
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">
+    <nav className="app-glass fixed bottom-0 left-0 right-0 z-50 border-t border-border/70">
       <div className="relative flex h-(--bottom-nav-height) items-start justify-around px-1 pt-2 pb-[env(safe-area-inset-bottom)]">
         {leftTabs.map(renderTab)}
 
@@ -60,7 +60,7 @@ export function BottomNav({
             type="button"
             onClick={onFabClick}
             aria-label="Adicionar"
-            className="absolute -top-5 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 transition-transform active:scale-95"
+            className="absolute -top-5 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_0_0_6px_rgba(16,185,129,0.12),0_12px_28px_rgba(16,185,129,0.4)] transition-transform active:scale-95"
           >
             <Plus className="h-7 w-7" strokeWidth={2.5} />
           </button>

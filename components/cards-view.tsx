@@ -181,7 +181,7 @@ export function CardsView({
   };
 
   return (
-    <section className="space-y-5 p-4 pb-8 pt-[max(1rem,env(safe-area-inset-top))]">
+    <section className="space-y-5 p-4 pb-8 pt-[max(1.1rem,env(safe-area-inset-top))] md:px-6 md:pt-6">
       <div>
         <h1 className="text-xl font-semibold text-foreground">Cartões</h1>
         <p className="text-sm text-muted-foreground">
@@ -191,7 +191,7 @@ export function CardsView({
 
       <div className="soft-shadow rounded-2xl bg-card p-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
             <Landmark className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
@@ -259,7 +259,7 @@ export function CardsView({
             Cadastrar cartão de crédito
           </button>
         ) : (
-          <div className="space-y-3">
+          <div className="grid gap-3 md:grid-cols-2">
             {creditCards.map((card, index) => {
               const invoice = invoices.find(
                 (entry) => entry.cardId === card.id
@@ -413,13 +413,13 @@ export function CardsView({
           <button
             type="button"
             onClick={() => setIsMealOpen(true)}
-            className="flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-emerald-400/50 bg-card px-4 py-8 text-sm font-medium text-emerald-700"
+            className="flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-emerald-400/50 bg-card px-4 py-8 text-sm font-medium text-emerald-700 dark:text-emerald-300"
           >
             <UtensilsCrossed className="h-5 w-5" />
             Cadastrar VR, VA ou similar
           </button>
         ) : (
-          <div className="space-y-3">
+          <div className="grid gap-3 md:grid-cols-2">
             {mealCards.map((card, index) => (
               <article
                 key={card.id}

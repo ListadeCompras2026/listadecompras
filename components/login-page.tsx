@@ -243,7 +243,7 @@ export function LoginPage() {
       <div className="login-orb-delayed pointer-events-none absolute -right-10 top-40 h-64 w-64 rounded-full bg-cyan-400/15 blur-3xl" />
       <div className="login-orb pointer-events-none absolute bottom-0 left-1/3 h-48 w-48 rounded-full bg-teal-300/10 blur-3xl" />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col px-5 pb-8 pt-[max(2.25rem,env(safe-area-inset-top))]">
+      <div className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 pb-8 pt-[max(2.25rem,env(safe-area-inset-top))] md:max-w-lg">
         <div className="mb-7 flex flex-col items-center text-center">
           <div className="login-logo flex h-16 w-16 items-center justify-center rounded-[1.35rem] bg-emerald-400/15 text-emerald-200">
             <Wallet className="h-8 w-8" />

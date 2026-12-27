@@ -93,8 +93,8 @@ export function ShoppingListsView({
   }
 
   return (
-    <div className="p-4 space-y-5">
-      <div className="flex items-center justify-between pt-2">
+    <div className="space-y-5 p-4 pt-[max(1.1rem,env(safe-area-inset-top))] md:px-6 md:pt-6">
+      <div className="flex items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-foreground">Listas</h1>
           <p className="text-sm text-muted-foreground">Compras da casa</p>

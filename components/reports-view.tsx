@@ -108,8 +108,8 @@ export function ReportsView({ onBack }: ReportsViewProps) {
     selectedDate.getFullYear() === new Date().getFullYear();
 
   return (
-    <div className="space-y-5 p-4 pb-24">
-      <div className="flex items-center gap-2 pt-1">
+    <div className="space-y-5 p-4 pb-24 pt-[max(1.1rem,env(safe-area-inset-top))] md:px-6 md:pt-6">
+      <div className="flex items-center gap-2">
         {onBack && (
           <Button
             variant="ghost"
@@ -143,13 +143,13 @@ export function ReportsView({ onBack }: ReportsViewProps) {
         </Button>
       </div>
 
-      <div className="rounded-2xl bg-hero p-6 text-white">
+      <div className="rounded-2xl bg-hero p-5 text-white shadow-[0_0_40px_rgba(16,185,129,0.18)] sm:p-6">
         <div className="mb-2 flex items-center gap-3">
           <TrendingUp className="h-6 w-6" />
           <span className="text-sm font-medium opacity-90">Total do mês</span>
         </div>
         <p className="text-3xl font-bold">{formatCurrency(report.total)}</p>
-        <p className="mt-1 text-sm opacity-75">
+        <p className="mt-1 text-sm leading-relaxed break-words opacity-75">
           Contas {formatCurrency(report.billsTotal)} • Faturas{" "}
           {formatCurrency(report.invoicesTotal)} • Gastos{" "}
           {formatCurrency(report.shoppingTotal)}
@@ -168,111 +168,113 @@ export function ReportsView({ onBack }: ReportsViewProps) {
         </Card>
       ) : (
         <>
-          {/* Last 6 Months Chart */}
-          <Card className="rounded-2xl border-0 shadow-sm">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <BarChart3 className="w-4 h-4" />
-                Últimos 6 meses
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="h-48">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={last6MonthsData}>
-                    <XAxis
-                      dataKey="month"
-                      axisLine={false}
-                      tickLine={false}
-                      tick={{ fill: "oklch(0.45 0.01 250)", fontSize: 12 }}
-                    />
-                    <YAxis
-                      axisLine={false}
-                      tickLine={false}
-                      tick={{ fill: "oklch(0.45 0.01 250)", fontSize: 12 }}
-                      tickFormatter={(value) => `R$${value}`}
-                    />
-                    <Bar dataKey="total" radius={[4, 4, 0, 0]}>
-                      {last6MonthsData.map((_, index) => (
-                        <Cell
-                          key={index}
-                          fill={
-                            index === last6MonthsData.length - 1
-                              ? "oklch(0.68 0.16 155)"
-                              : "oklch(0.90 0.04 155)"
-                          }
-                        />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Payment Methods Breakdown */}
-          {paymentMethodData.length > 0 && (
+          <div className="grid gap-5 lg:grid-cols-2">
+            {/* Last 6 Months Chart */}
             <Card className="rounded-2xl border-0 shadow-sm">
               <CardHeader className="pb-2">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <Receipt className="w-4 h-4" />
-                  Por forma de pagamento
+                  <BarChart3 className="w-4 h-4" />
+                  Últimos 6 meses
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                  <div className="mx-auto h-32 w-32 sm:mx-0">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie
-                          data={paymentMethodData}
-                          cx="50%"
-                          cy="50%"
-                          innerRadius={30}
-                          outerRadius={50}
-                          dataKey="value"
-                          strokeWidth={0}
-                        >
-                          {paymentMethodData.map((entry) => (
-                            <Cell
-                              key={entry.method}
-                              fill={paymentColors[entry.method]}
-                            />
-                          ))}
-                        </Pie>
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                  <div className="min-w-0 flex-1 space-y-2">
-                    {paymentMethodData.map((item) => (
-                      <div
-                        key={item.method}
-                        className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between"
-                      >
-                        <div className="flex min-w-0 items-center gap-2">
-                          <div
-                            className="w-3 h-3 rounded-full"
-                            style={{
-                              backgroundColor: paymentColors[item.method],
-                            }}
+                <div className="h-48 text-muted-foreground md:h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={last6MonthsData}>
+                      <XAxis
+                        dataKey="month"
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{ fill: "currentColor", fontSize: 12 }}
+                      />
+                      <YAxis
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{ fill: "currentColor", fontSize: 12 }}
+                        tickFormatter={(value) => `R$${value}`}
+                      />
+                      <Bar dataKey="total" radius={[4, 4, 0, 0]}>
+                        {last6MonthsData.map((_, index) => (
+                          <Cell
+                            key={index}
+                            fill={
+                              index === last6MonthsData.length - 1
+                                ? "oklch(0.78 0.13 170)"
+                                : "oklch(0.45 0.04 175)"
+                            }
                           />
-                          <span className="min-w-0 text-sm text-foreground wrap-break-word">
-                            {item.name}
-                          </span>
-                        </div>
-                        <span className="text-sm font-medium text-foreground sm:text-right">
-                          {formatCurrency(item.value)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
                 </div>
               </CardContent>
             </Card>
-          )}
+
+            {/* Payment Methods Breakdown */}
+            {paymentMethodData.length > 0 && (
+              <Card className="rounded-2xl border-0 shadow-sm">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <Receipt className="w-4 h-4" />
+                    Por forma de pagamento
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                    <div className="mx-auto h-32 w-32 sm:mx-0">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie
+                            data={paymentMethodData}
+                            cx="50%"
+                            cy="50%"
+                            innerRadius={30}
+                            outerRadius={50}
+                            dataKey="value"
+                            strokeWidth={0}
+                          >
+                            {paymentMethodData.map((entry) => (
+                              <Cell
+                                key={entry.method}
+                                fill={paymentColors[entry.method]}
+                              />
+                            ))}
+                          </Pie>
+                        </PieChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-2">
+                      {paymentMethodData.map((item) => (
+                        <div
+                          key={item.method}
+                          className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between"
+                        >
+                          <div className="flex min-w-0 items-center gap-2">
+                            <div
+                              className="w-3 h-3 rounded-full"
+                              style={{
+                                backgroundColor: paymentColors[item.method],
+                              }}
+                            />
+                            <span className="min-w-0 text-sm text-foreground wrap-break-word">
+                              {item.name}
+                            </span>
+                          </div>
+                          <span className="text-sm font-medium text-foreground sm:text-right">
+                            {formatCurrency(item.value)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </div>
 
           {/* Payment Method Cards */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {(Object.keys(paymentMethodLabels) as PaymentMethod[]).map(
               (method) => {
                 const amount = report.byPaymentMethod[method] || 0;

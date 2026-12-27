@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
     title: APP_NAME,
   },
   formatDetection: {
@@ -31,6 +31,10 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
+      {
+        url: "/icon.svg",
+        type: "image/svg+xml",
+      },
       {
         url: "/favicon.ico",
       },
@@ -57,7 +61,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#00B37A",
+  themeColor: "#05080d",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -74,12 +78,12 @@ export default function RootLayout({
     <html
       lang="pt-BR"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} bg-background`}
+      className={`${geistSans.variable} ${geistMono.variable} bg-background dark`}
     >
       <body className="font-sans antialiased min-h-screen">
         <ThemeProvider
           attribute="class"
-          defaultTheme="light"
+          defaultTheme="dark"
           enableSystem={false}
         >
           {children}

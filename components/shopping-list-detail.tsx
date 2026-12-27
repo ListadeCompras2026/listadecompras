@@ -200,7 +200,7 @@ export function ShoppingListDetail({ list, onBack }: ShoppingListDetailProps) {
 
   return (
     <div className="flex min-h-full flex-col">
-      <div className="sticky top-0 z-30 border-b border-border/70 bg-background/95 px-4 py-3 backdrop-blur">
+      <div className="app-glass sticky top-0 z-30 border-b border-border/70 px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-3">
           <Button
             variant="ghost"
@@ -227,7 +227,7 @@ export function ShoppingListDetail({ list, onBack }: ShoppingListDetailProps) {
         </div>
       </div>
 
-      <div className="flex-1 p-4 pb-[calc(var(--bottom-nav-height)+8rem)] space-y-4">
+      <div className="flex-1 space-y-4 p-4 pb-28 md:px-6">
         {isReadingReceipt && (
           <Card>
             <CardContent className="p-4 text-sm text-muted-foreground">
@@ -305,7 +305,7 @@ export function ShoppingListDetail({ list, onBack }: ShoppingListDetailProps) {
         )}
       </div>
 
-      <div className="fixed bottom-(--bottom-nav-height) left-0 right-0 z-40 border-t border-border bg-background p-3">
+      <div className="app-glass fixed bottom-[var(--bottom-nav-height)] left-0 right-0 z-40 border-t border-border/70 p-3 md:left-64">
         <div className="flex gap-2">
           <Dialog open={isAddItemOpen} onOpenChange={setIsAddItemOpen}>
             <DialogTrigger asChild>

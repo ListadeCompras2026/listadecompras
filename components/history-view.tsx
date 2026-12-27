@@ -73,10 +73,8 @@ export function HistoryView({
 
   if (sortedPurchases.length === 0) {
     return (
-      <div className="p-4">
-        <h1 className="pt-2 text-xl font-semibold text-foreground">
-          Transações
-        </h1>
+      <div className="p-4 pt-[max(1.1rem,env(safe-area-inset-top))] md:px-6 md:pt-6">
+        <h1 className="text-xl font-semibold text-foreground">Transações</h1>
         <p className="mb-8 text-sm text-muted-foreground">Despesas e compras</p>
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <Receipt className="mb-4 h-16 w-16 text-muted-foreground/30" />
@@ -105,8 +103,8 @@ export function HistoryView({
   );
 
   return (
-    <div className="space-y-5 p-4">
-      <div className="pt-2">
+    <div className="space-y-5 p-4 pt-[max(1.1rem,env(safe-area-inset-top))] md:px-6 md:pt-6">
+      <div>
         <h1 className="text-xl font-semibold text-foreground">Transações</h1>
         <p className="text-sm text-muted-foreground">Despesas e compras</p>
       </div>

@@ -192,23 +192,25 @@ export function ExpensesView({
 
   return (
     <div className="pb-8">
-      <section className="bg-hero px-4 pb-16 pt-[max(1rem,env(safe-area-inset-top))] text-white">
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-sm text-white/80">Olá,</p>
-            <p className="text-xl font-semibold leading-tight">{firstName}</p>
+      <section className="bg-hero px-4 pb-16 pt-[max(1.1rem,env(safe-area-inset-top))] text-white md:px-6 md:pt-6">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-sm text-white/70">Olá,</p>
+            <p className="truncate text-xl font-semibold leading-tight">
+              {firstName}
+            </p>
           </div>
           <button
             type="button"
             onClick={onOpenSettings}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-white"
             aria-label="Mais opções"
           >
             <Settings className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="mt-5 flex items-center justify-center gap-3">
+        <div className="mt-5 flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/8 px-2 py-1">
           <Button
             variant="ghost"
             size="icon"
@@ -217,7 +219,7 @@ export function ExpensesView({
           >
             <ChevronLeft className="h-5 w-5" />
           </Button>
-          <h1 className="min-w-40 text-center text-base font-medium capitalize">
+          <h1 className="min-w-0 flex-1 text-center text-sm font-medium capitalize sm:text-base">
             {format(selectedDate, "MMMM yyyy", { locale: ptBR })}
           </h1>
           <Button
@@ -231,14 +233,16 @@ export function ExpensesView({
         </div>
 
         <div className="mt-6 text-center">
-          <p className="text-sm text-white/80">Despesas do mês</p>
-          <p className="mt-1 text-3xl font-bold tracking-tight">
+          <p className="text-xs uppercase tracking-[0.22em] text-cyan-100/80">
+            Despesas do mês
+          </p>
+          <p className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
             {formatCurrency(report.total)}
           </p>
         </div>
       </section>
 
-      <div className="-mt-10 space-y-5 px-4">
+      <div className="-mt-10 space-y-5 px-4 md:px-6">
         <div className="grid grid-cols-2 gap-3">
           <div className="soft-shadow rounded-2xl bg-card p-4">
             <p className="text-xs text-muted-foreground">A pagar</p>
@@ -259,11 +263,13 @@ export function ExpensesView({
           </div>
         </div>
 
-        <BudgetControlCard budget={budget} userName={userName} />
-        <HouseholdExpensesCard
-          household={household}
-          onOpenCards={onOpenCards}
-        />
+        <div className="grid gap-5 lg:grid-cols-2">
+          <BudgetControlCard budget={budget} userName={userName} />
+          <HouseholdExpensesCard
+            household={household}
+            onOpenCards={onOpenCards}
+          />
+        </div>
 
         <button
           type="button"
@@ -364,7 +370,7 @@ export function ExpensesView({
 
               {bankAccount?.configured && (
                 <div className="flex items-center gap-3 rounded-xl bg-muted/50 px-3 py-2.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
                     <Landmark className="h-4 w-4" />
                   </div>
                   <div className="min-w-0 flex-1">

@@ -133,8 +133,8 @@ export function SettingsView({
   const activeTheme = theme === "dark" ? "dark" : "light";
 
   return (
-    <section className="space-y-5 p-4">
-      <div className="pt-2">
+    <section className="mx-auto w-full max-w-2xl space-y-5 p-4 pt-[max(1.1rem,env(safe-area-inset-top))] md:px-6 md:pt-6">
+      <div>
         <h1 className="text-xl font-semibold text-foreground">Mais</h1>
         <p className="text-sm text-muted-foreground">Conta e preferências</p>
       </div>

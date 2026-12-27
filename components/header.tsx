@@ -17,14 +17,14 @@ export function Header({ userName }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 border-b border-border">
+    <header className="app-glass sticky top-0 z-50 border-b border-border/70 pt-[env(safe-area-inset-top)]">
       <div className="flex items-center justify-between px-4 h-14">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-            <Wallet className="w-4 h-4 text-primary-foreground" />
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="login-logo flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary">
+            <Wallet className="w-4 h-4" />
           </div>
-          <div>
-            <p className="text-sm font-medium text-foreground leading-tight">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-foreground leading-tight">
               {APP_NAME}
             </p>
             <p className="text-xs text-muted-foreground">Olá, {userName}</p>
