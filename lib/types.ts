@@ -291,5 +291,5 @@ export interface ReceiptMatch {
   confidence: number;
 }
 
-export const APP_NAME = "Despesas";
+export const APP_NAME = "Controle Financeiro";
 export const APP_TAGLINE = "Listas, cupom e contas do mês";

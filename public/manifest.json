@@ -1,6 +1,6 @@
 {
-  "name": "Despesas",
-  "short_name": "Despesas",
+  "name": "Controle Financeiro",
+  "short_name": "Controle Financeiro",
   "description": "Controle de despesas mensais, listas de compras e leitura de cupom fiscal",
   "start_url": "/",
   "display": "standalone",

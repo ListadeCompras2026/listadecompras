@@ -3,6 +3,7 @@ import type { NextResponse } from "next/server";
 import { isoBase64URL } from "@simplewebauthn/server/helpers";
 import { getAuthSecret } from "@/lib/auth";
 import { UserModel } from "@/lib/models/user";
+import { APP_NAME } from "@/lib/types";
 
 export const WEBAUTHN_CHALLENGE_COOKIE = "webauthn_challenge";
 const CHALLENGE_MAX_AGE_SECONDS = 60 * 5;
@@ -28,7 +29,7 @@ export function getRelyingParty(request: Request) {
   const hostname = host.replace(/:\d+$/, "");
 
   return {
-    rpName: "Despesas",
+    rpName: APP_NAME,
     rpID: hostname,
     origin: `${protocol}://${host}`,
   };

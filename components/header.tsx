@@ -1,6 +1,7 @@
 "use client";
 
 import { useAppStore } from "@/lib/store";
+import { APP_NAME } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { LogOut, Wallet } from "lucide-react";
 
@@ -24,7 +25,7 @@ export function Header({ userName }: HeaderProps) {
           </div>
           <div>
             <p className="text-sm font-medium text-foreground leading-tight">
-              Despesas
+              {APP_NAME}
             </p>
             <p className="text-xs text-muted-foreground">Olá, {userName}</p>
           </div>

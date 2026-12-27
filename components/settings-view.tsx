@@ -7,12 +7,15 @@ import {
   ArrowLeftRight,
   BarChart3,
   ChevronRight,
+  Lock,
   LogOut,
   Moon,
   ScanFace,
   Sun,
   UserCircle2,
 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/lib/store";
@@ -42,7 +45,12 @@ export function SettingsView({
   const [deviceUnlockAvailable, setDeviceUnlockAvailable] = useState(false);
   const [deviceUnlockEnabled, setDeviceUnlockEnabled] = useState(false);
   const [deviceUnlockBusy, setDeviceUnlockBusy] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordBusy, setPasswordBusy] = useState(false);
   const logout = useAppStore((state) => state.logout);
+  const changePassword = useAppStore((state) => state.changePassword);
 
   useEffect(() => {
     setMounted(true);
@@ -99,6 +107,27 @@ export function SettingsView({
     } finally {
       setDeviceUnlockBusy(false);
     }
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (newPassword !== confirmPassword) {
+      toast.error("As senhas não coincidem");
+      return;
+    }
+
+    setPasswordBusy(true);
+    const success = await changePassword(currentPassword, newPassword);
+    if (success) {
+      toast.success("Senha alterada");
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } else {
+      toast.error("Não foi possível alterar a senha");
+    }
+    setPasswordBusy(false);
   };
 
   const activeTheme = theme === "dark" ? "dark" : "light";
@@ -178,6 +207,65 @@ export function SettingsView({
           />
         </div>
       ) : null}
+
+      <form
+        onSubmit={(e) => void handleChangePassword(e)}
+        className="soft-shadow space-y-3 rounded-2xl bg-card p-4"
+      >
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <Lock className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="font-medium text-foreground">Alterar senha</p>
+            <p className="text-xs text-muted-foreground">
+              Troque a senha da sua conta
+            </p>
+          </div>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="current-password">Senha atual</Label>
+          <Input
+            id="current-password"
+            type="password"
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            className="h-11 rounded-xl"
+            required
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="new-password">Nova senha</Label>
+          <Input
+            id="new-password"
+            type="password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            className="h-11 rounded-xl"
+            required
+            minLength={6}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="confirm-new-password">Confirmar nova senha</Label>
+          <Input
+            id="confirm-new-password"
+            type="password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            className="h-11 rounded-xl"
+            required
+            minLength={6}
+          />
+        </div>
+        <Button
+          type="submit"
+          className="h-11 w-full rounded-xl"
+          disabled={passwordBusy}
+        >
+          {passwordBusy ? "Aguarde..." : "Salvar nova senha"}
+        </Button>
+      </form>
 
       <div className="space-y-3">
         <p className="px-1 text-sm font-medium text-foreground">Tema</p>

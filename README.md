@@ -1,10 +1,10 @@
-# Despesas
+# Controle Financeiro
 
 Aplicacao de controle de despesas mensais com listas de compras, leitura de QR Code do cupom fiscal (NFC-e), contas a pagar e faturas de cartao.
 
 ## Principais funcionalidades
 
-- Cadastro, login e logout de usuarios
+- Cadastro, login, recuperacao de senha e logout de usuarios
 - Login com Face ID, digital ou senha do iPhone e Android
 - Listas de compras no mesmo formato de sempre (nome, quantidade, unidade e categoria)
 - Leitura do QR Code do cupom para conciliar itens, dar baixa na lista, registrar valor e forma de pagamento
@@ -99,6 +99,8 @@ Autenticacao:
 
 - POST /api/auth/register
 - POST /api/auth/login
+- POST /api/auth/reset-password
+- POST /api/auth/change-password
 - POST /api/auth/logout
 - GET /api/auth/me
 - POST /api/auth/webauthn/register/options

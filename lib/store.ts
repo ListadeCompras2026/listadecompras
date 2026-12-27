@@ -77,6 +77,11 @@ interface AppState {
   loginWithDeviceUnlock: () => Promise<boolean>;
   logout: () => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<boolean>;
+  resetPassword: (email: string, password: string) => Promise<boolean>;
+  changePassword: (
+    currentPassword: string,
+    newPassword: string
+  ) => Promise<boolean>;
 
   createList: (name: string) => Promise<ShoppingList | null>;
   deleteList: (listId: string) => Promise<boolean>;
@@ -519,6 +524,32 @@ export const useAppStore = create<AppState>()(
           });
           if (!response.ok) return false;
           return get().login(email, password);
+        } catch {
+          return false;
+        }
+      },
+
+      resetPassword: async (email, password) => {
+        try {
+          const response = await fetch("/api/auth/reset-password", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          return response.ok;
+        } catch {
+          return false;
+        }
+      },
+
+      changePassword: async (currentPassword, newPassword) => {
+        try {
+          const response = await fetch("/api/auth/change-password", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ currentPassword, newPassword }),
+          });
+          return response.ok;
         } catch {
           return false;
         }

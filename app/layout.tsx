@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/theme-provider";
+import { APP_NAME } from "@/lib/types";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -15,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Despesas",
+  title: APP_NAME,
   description:
     "Controle de despesas mensais, listas de compras e leitura de cupom fiscal",
   generator: "v0.app",
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Despesas",
+    title: APP_NAME,
   },
   formatDetection: {
     telephone: false,
